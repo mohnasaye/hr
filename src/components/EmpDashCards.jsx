@@ -14,33 +14,33 @@ import {
   FaPlaneDeparture
 } from "react-icons/fa";
 
-const EmpDashCards = () => {
+const EmpDashCards = ({ data }) => {
  const cardsData = [
   { 
     title: "حالة الموظف", 
-    number: "على رأس عمله", 
+    number: data?.employment_status || "غير محدد", 
     icon: <FaUserTie size={25} />,
     color: "#0f766e"
   },
   { 
     title: "صافي آخر راتب", 
-    number: "4070 شيكل", 
-    subtitle :"منذ 5/5/2025" ,
+    number: data?.net_last_salary ? `${data.net_last_salary} شيكل` : "غير متوفر", 
+    subtitle : data?.last_payslip_link ? "تم إصدار قسيمة الراتب" : "لم تصدر بعد",
     icon: <FaWallet size={25} />,
     color: "#f59e0b"
   },
   { 
     title: "الأيام المتبقية من الإجازة السنوية", 
-    number: "5 أيام", 
-    progress: 50,
-    subtitle:"من أصل 18 يوم",
+    number: "---", 
+    // progress: 50,
+    subtitle:"بيانات الإجازات غير متوفرة حالياً",
     icon: <FaCalendarAlt size={25} />,
     color: "#3b82f6"
   },
   { 
     title: "الإجازات المستخدمة", 
-    number: 3, 
-    subtitle: "إجازات مستخدمة هذا العام",
+    number: "---", 
+    subtitle: "بيانات الإجازات غير متوفرة حالياً",
     icon: <FaPlaneDeparture size={25} />,
     color: "#ef4444"
   },

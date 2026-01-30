@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { API_BASE_URL } from "../api/config";
 import Button from "react-bootstrap/Button";
 import Form from "react-bootstrap/Form";
 import { FaIdCard, FaLock } from "react-icons/fa";
@@ -26,7 +27,7 @@ function EmpLogin() {
 
     try {
       const response = await fetch(
-        "https://darksalmon-anteater-608881.hostingersite.com/api/login",
+        `${API_BASE_URL}/v1/login`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -35,9 +36,15 @@ function EmpLogin() {
       );
 
       const data = await response.json();
+      console.log("Login Response Data:", data);
 
       if (response.status === 200 || response.status === 202) {
-        localStorage.setItem("token", data.data.token);
+        if (data.data && data.data.token) {
+           console.log("Saving Token:", data.data.token);
+           localStorage.setItem("token", data.data.token);
+        } else {
+           console.error("Token not found in response:", data);
+        }
         navigate("/emp-dashboard");
         return;
       }

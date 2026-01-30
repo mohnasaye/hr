@@ -1,10 +1,12 @@
-const BASE_URL = "https://darksalmon-anteater-608881.hostingersite.com/api";
+import { API_BASE_URL } from "./config";
+
+const BASE_URL = API_BASE_URL;
 
 const getToken = () => localStorage.getItem("token");
 
 /* جلب الموظفين */
 export const getEmployees = async () => {
-  const response = await fetch(`${BASE_URL}/employees`, {
+  const response = await fetch(`${BASE_URL}/v1/employees`, {
     headers: {
       Authorization: `Bearer ${getToken()}`,
       Accept: "application/json",
@@ -23,7 +25,7 @@ export const getEmployees = async () => {
 
 /* إضافة موظف */
 export const addEmployee = async (employee) => {
-  const response = await fetch(`${BASE_URL}/employees`, {
+  const response = await fetch(`${BASE_URL}/v1/employees`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",

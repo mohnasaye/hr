@@ -6,10 +6,12 @@
 //     password,
 //   });
 // };
-const API_BASE_URL = "https://darksalmon-anteater-608881.hostingersite.com/api";
+import { API_BASE_URL } from "./config";
 
 export const authFetch = async (url, options = {}) => {
   const token = localStorage.getItem("token");
+  console.log("Sending Request to:", `${API_BASE_URL}${url}`);
+  console.log("With Token:", token);
 
   const response = await fetch(`${API_BASE_URL}${url}`, {
     ...options,
@@ -22,3 +24,4 @@ export const authFetch = async (url, options = {}) => {
 
   return response;
 };
+
