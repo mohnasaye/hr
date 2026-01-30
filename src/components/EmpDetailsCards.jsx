@@ -9,30 +9,36 @@ import {
 import { FaEdit } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 
-const EmpDetailsCards = () => {
+const EmpDetailsCards = ({ data }) => {
   const navigate = useNavigate();
+
+  if (!data) return null;
+
+  const { personal_info, spouses, children, dependents, qualifications } = data;
 
   return (
     <Row className="g-4" style={{ paddingBottom: "50px", marginTop: "15px" }}>
       <div className="section-divider"></div>
 
       {/* بيانات الموظف */}
-      <Col md={3}>
-        <h6 className="section-title">
-          <FaUser className="section-icon" /> بيانات الموظف
-        </h6>
-        <h6 className="section-title1 text-center mt-4">بيانات شخصية</h6>
+      {personal_info && (
+        <Col md={3}>
+          <h6 className="section-title">
+            <FaUser className="section-icon" /> بيانات الموظف
+          </h6>
+          <h6 className="section-title1 text-center mt-4">بيانات شخصية</h6>
 
-        <Card className="profile-card text-center">
-          <Card.Body>
-            <p><strong>الاسم : <br /></strong>علاء محمد أمين العشي</p>
-            <p><strong>الرقم الوظيفي : <br /></strong>405126</p>
-            <p><strong>رقم الهوية : <br /></strong>123456789</p>
-            <p><strong>القسم : <br /></strong>الإدارة المالية</p>
-            <p><strong>المسمى الوظيفي : <br /></strong>موظف إداري</p>
-          </Card.Body>
-        </Card>
-      </Col>
+          <Card className="profile-card text-center">
+            <Card.Body>
+              <p><strong>الاسم : <br /></strong>{personal_info.full_name}</p>
+              <p><strong>الرقم الوظيفي : <br /></strong>{personal_info.employee_number}</p>
+              <p><strong>رقم الهوية : <br /></strong>{personal_info.national_id}</p>
+              <p><strong>القسم : <br /></strong>{personal_info.department || "-"}</p>
+              <p><strong>المسمى الوظيفي : <br /></strong>{personal_info.job_title || "-"}</p>
+            </Card.Body>
+          </Card>
+        </Col>
+      )}
 
       {/* بيانات العائلة */}
       <Col md={5}>
@@ -47,11 +53,18 @@ const EmpDetailsCards = () => {
 
             <Card className="profile-card">
               <Card.Body className="d-flex flex-column">
-                <div>
-                  <p><strong>الإسم : <br /></strong>سمر محمد الشيخ خليل</p>
-                  <p><strong>الحالة : <br /></strong>زوجة</p>
-                  <p><strong>رقم الهوية : <br /></strong>405142414</p>
-                </div>
+                {spouses && spouses.length > 0 ? (
+                  spouses.map((spouse, index) => (
+                    <div key={index}>
+                      <p><strong>الإسم : <br /></strong>{spouse.full_name}</p>
+                      <p><strong>الحالة : <br /></strong>{spouse.status || "-"}</p>
+                      <p><strong>رقم الهوية : <br /></strong>{spouse.national_id || "-"}</p>
+                      {index < spouses.length - 1 && <hr />}
+                    </div>
+                  ))
+                ) : (
+                  <div className="text-center text-muted">لا يوجد بيانات</div>
+                )}
 
                 <button
                   className="btn-gradient-teal mt-auto"
@@ -70,15 +83,18 @@ const EmpDetailsCards = () => {
 
             <Card className="profile-card">
               <Card.Body className="d-flex flex-column">
-                <div>
-                  <p><strong>الإسم : </strong>شهد علاء محمد العشي</p>
-                  <p><strong>العمر : </strong>8 سنوات</p>
-                  <p><strong>الحالة الدراسية : </strong>طالب</p>
-                  <div className="section-divider"></div>
-                  <p><strong>الإسم : </strong>محمد علاء محمد العشي</p>
-                  <p><strong>العمر : </strong>12 سنوات</p>
-                  <p><strong>الحالة الدراسية : </strong>طالب</p>
-                </div>
+                {children && children.length > 0 ? (
+                  children.map((child, index) => (
+                    <div key={index}>
+                      <p><strong>الإسم : </strong>{child.full_name}</p>
+                      <p><strong>العمر : </strong>{child.age ? `${child.age} سنوات` : "-"}</p>
+                      <p><strong>الحالة الدراسية : </strong>{child.study_status || "-"}</p>
+                      {index < children.length - 1 && <div className="section-divider"></div>}
+                    </div>
+                  ))
+                ) : (
+                  <div className="text-center text-muted">لا يوجد بيانات</div>
+                )}
 
                 <button
                   className="btn-gradient-teal mt-auto"
@@ -102,11 +118,18 @@ const EmpDetailsCards = () => {
 
         <Card className="profile-card">
           <Card.Body className="d-flex flex-column">
-            <div>
-              <p><strong>الإسم : <br /></strong>سميرة العشي</p>
-              <p><strong>صلة القرابة : <br /></strong>أم</p>
-              <p><strong>سبب الإعالة : <br /></strong>لا تعمل</p>
-            </div>
+            {dependents && dependents.length > 0 ? (
+                dependents.map((dependent, index) => (
+                    <div key={index}>
+                        <p><strong>الإسم : <br /></strong>{dependent.full_name}</p>
+                        <p><strong>صلة القرابة : <br /></strong>{dependent.relationship || "-"}</p>
+                        <p><strong>سبب الإعالة : <br /></strong>{dependent.dependency_reason || "-"}</p>
+                         {index < dependents.length - 1 && <hr />}
+                    </div>
+                ))
+            ) : (
+                 <div className="text-center text-muted">لا يوجد بيانات</div>
+            )}
 
             <button
               className="btn-gradient-teal mt-auto"
@@ -127,13 +150,18 @@ const EmpDetailsCards = () => {
 
         <Card className="profile-card">
           <Card.Body className="d-flex flex-column">
-            <div>
-              <p><strong>بكالوريس : <br /></strong>إدارة اعمال</p>
-              <p><strong>الجهة : <br /></strong>جامعة فلسطين</p>
-              <p><strong>سنة التخرج : <br /></strong>1999</p>
-              <p><strong>أخرى : <br /></strong>دبلوم محاسبة</p>
-              <p><strong>الجهة : <br /></strong>جامعة القدس</p>
-            </div>
+            {qualifications && qualifications.length > 0 ? (
+                qualifications.map((qual, index) => (
+                    <div key={index}>
+                        <p><strong>الدرجة : <br /></strong>{qual.degree || "-"}</p>
+                        <p><strong>الجهة : <br /></strong>{qual.institution || "-"}</p>
+                        <p><strong>سنة التخرج : <br /></strong>{qual.graduation_year || "-"}</p>
+                         {index < qualifications.length - 1 && <hr />}
+                    </div>
+                ))
+            ) : (
+                <div className="text-center text-muted">لا يوجد بيانات</div>
+            )}
 
            <button
               className="btn-gradient-teal mt-auto"

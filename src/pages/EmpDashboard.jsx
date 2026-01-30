@@ -55,7 +55,7 @@ function EmpDashboard() {
         <DashHeader name={dashboardData?.personal_info?.full_name || "موظف"} />
         <EmpDashCards data={dashboardData} />
         <ServicesHeader />
-        <EmpDetailsCards />
+        <EmpDetailsCards data={dashboardData} />
         <Outlet />
       </EmpGateSideBar>
     </div>
