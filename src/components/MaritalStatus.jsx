@@ -1,26 +1,57 @@
-import React from 'react';
-import { Card, Row, Col, Form, Button } from "react-bootstrap";
-import { useState } from "react";
-import { Table } from "react-bootstrap";
-import { FaPaperclip } from "react-icons/fa";
-import { FaChild } from "react-icons/fa";
-import { FaHeart } from "react-icons/fa";
-import { FaUser, FaUserTie } from "react-icons/fa";
+import React, { useEffect, useState } from 'react';
+import { Card, Row, Col, Form, Button, Table, Spinner, Alert } from "react-bootstrap";
+import { FaPaperclip, FaChild, FaHeart, FaUserTie } from "react-icons/fa";
+import { useNavigate } from 'react-router-dom';
+import { getEmployeeDashboard } from '../api/dashboard';
 
 function MaritalStatus() {
-  const [works, setWorks] = useState(false);
-  const childrenData = [
-    {
-      name: "شهد علاء العشي",
-      birthDate: "2016-05-12",
-      gender: "أنثى",
-    },
-    {
-      name: "محمد علاء العشي",
-      birthDate: "2012-09-20",
-      gender: "ذكر",
-    },
-  ];
+  const navigate = useNavigate();
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const response = await getEmployeeDashboard();
+        if (response && response.data) {
+          setData(response.data);
+        } else {
+             // Handle case with no data but successful response if needed
+             setData({});
+        }
+      } catch (err) {
+        console.error("Marital Status fetch error:", err);
+        setError("فشل في تحميل البيانات");
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="text-center mt-5">
+        <Spinner animation="border" variant="success" />
+        <p className="mt-2 text-muted">جاري تحميل البيانات...</p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="container mt-4">
+        <Alert variant="danger">{error}</Alert>
+      </div>
+    );
+  }
+
+  const { personal_info, spouses, children } = data || {};
+  
+  // Use the first spouse if available, otherwise empty object
+  const spouse = (spouses && spouses.length > 0) ? spouses[0] : {};
+
   return (
     <div>
       <Row className="g-4 mt-3">
@@ -33,67 +64,54 @@ function MaritalStatus() {
                <Form>
                  <Form.Group className="mb-3">
                    <Form.Label>الاسم كامل</Form.Label>
-                   <Form.Control type="text" placeholder="أدخل الاسم " />
+                   <Form.Control type="text" value={personal_info?.full_name || ""} disabled />
                  </Form.Group>
                  <Form.Group className="mb-3">
                    <Form.Label>رقم الهوية</Form.Label>
-                   <Form.Control type="text" placeholder="أدخل رقم الهوية" />
+                   <Form.Control type="text" value={personal_info?.national_id || ""} disabled />
                  </Form.Group>
                  <Form.Group className="mb-3">
-                    <Form.Label>تاريخ الميلاد</Form.Label>
-                    <Form.Control
-                        type="date"/>
-                    </Form.Group>
+                    <Form.Label>القسم</Form.Label>
+                    <Form.Control type="text" value={personal_info?.department || ""} disabled />
+                 </Form.Group>
                   <Form.Group className="mb-3">
-                    <Form.Label>الجنس</Form.Label>
-                    <Form.Select>
-                        <option value="">اختر</option>
-                        <option value="">ذكر</option>
-                        <option value="">أنثى</option>
-                    </Form.Select>
-                    </Form.Group>
+                    <Form.Label>المسمى الوظيفي</Form.Label>
+                    <Form.Control type="text" value={personal_info?.job_title || ""} disabled />
+                  </Form.Group>
                  <Form.Group className="mb-3">
                    <Form.Label>مكان السكن</Form.Label>
-                   <Form.Control type="text" placeholder="أدخل مكان السكن" />
+                   <Form.Control type="text" value={personal_info?.address || ""} disabled />
                  </Form.Group>
                 </Form>
 
-               <br>
-               </br>
+               <br />
                <h5 className="mb-3 fw-bold text-center">
                 <FaUserTie style={{ marginLeft: "8px", color: "#016A74" }} />
                 بيانات الزوج/ة</h5>
-               <Form>
-                 <Form.Group className="mb-3">
-                   <Form.Label>الاسم كامل</Form.Label>
-                   <Form.Control type="text" placeholder="أدخل الاسم " />
-                 </Form.Group>
-                 <Form.Group className="mb-3">
-                   <Form.Label>رقم الهوية</Form.Label>
-                   <Form.Control type="text" placeholder="أدخل رقم الهوية" />
-                 </Form.Group>
-                 <Form.Group className="mb-3">
-                    <Form.Label>تاريخ الميلاد</Form.Label>
-                    <Form.Control
-                        type="date"/>
-                    </Form.Group>
-                   <Form.Group className="mb-3">
-                        <Form.Label>حالة العمل</Form.Label>
+               
+               {spouses && spouses.length > 0 ? (
+                   <Form>
+                     <Form.Group className="mb-3">
+                       <Form.Label>الاسم كامل</Form.Label>
+                       <Form.Control type="text" value={spouse.full_name || ""} disabled />
+                     </Form.Group>
+                     <Form.Group className="mb-3">
+                       <Form.Label>رقم الهوية</Form.Label>
+                       <Form.Control type="text" value={spouse.national_id || ""} disabled />
+                     </Form.Group>
+                      {/* Add more spouse fields if available in API response */}
+                   </Form>
+               ) : (
+                   <Alert variant="info" className="text-center">لا يوجد بيانات للزوج/ة</Alert>
+               )}
+               
+               <div className="text-center mb-3">
+                   <Button variant="outline-primary" onClick={() => navigate("/add-wife")}>
+                       إضافة/تعديل بيانات الزوجة
+                   </Button>
+               </div>
 
-                        <div className="d-flex gap-4 mt-2">
-                            <Form.Check
-                            type="checkbox"
-                            label="تعمل"
-                            />
-
-                            <Form.Check
-                            type="checkbox"
-                            label="لا تعمل"
-                            />
-                        </div>
-                        </Form.Group>
-                    <br>
-                    </br>
+                    <br />
                      <h5 className="mb-3 fw-bold text-center">
                     <FaChild style={{ marginLeft: "8px", color: "#016A74" }} />
                     الأبناء
@@ -104,22 +122,32 @@ function MaritalStatus() {
                             <tr>
                             <th>اسم الابن</th>
                             <th>تاريخ الميلاد</th>
+                            <th>العمر</th>
                             <th>الجنس</th>
                             </tr>
                         </thead>
                         <tbody>
-                            {childrenData.map((child, index) => (
-                            <tr key={index}>
-                                <td>{child.name}</td>
-                                <td>{child.birthDate}</td>
-                                <td>{child.gender}</td>
-                            </tr>
-                            ))}
+                            {children && children.length > 0 ? (
+                                children.map((child, index) => (
+                                    <tr key={index}>
+                                        <td>{child.full_name}</td>
+                                        <td>{child.birth_date || "-"}</td>
+                                        <td>{child.age || "-"}</td>
+                                        <td>{child.gender || "-"}</td>
+                                    </tr>
+                                ))
+                            ) : (
+                                <tr>
+                                    <td colSpan="4">لا يوجد أبناء مسجلين</td>
+                                </tr>
+                            )}
                         </tbody>
                          
                         </Table>
-                        <Button variant="success" className="sendData ">إضافة إبن/ة</Button>
-<br></br>
+                        <div className="d-flex justify-content-center">
+                            <Button variant="success" className="sendData" onClick={() => navigate("/add-children")}>إضافة إبن/ة</Button>
+                        </div>
+<br />
 <Row className="mb-4">
          <h5 className="mb-3 fw-bold text-center">المرفقات</h5>
 
@@ -127,7 +155,7 @@ function MaritalStatus() {
         <Card className="p-3 text-center shadow-sm">
           <FaPaperclip size={28} className="mb-2 text-secondary" />
           <h6>شهادة الميلاد</h6>
-          <Form.Control type="file" />
+          <p className="text-muted small">غير متوفر للعرض</p>
         </Card>
       </Col>
 
@@ -135,7 +163,7 @@ function MaritalStatus() {
         <Card className="p-3 text-center shadow-sm">
           <FaPaperclip size={28} className="mb-2 text-secondary" />
           <h6>عقد الزواج</h6>
-          <Form.Control type="file" />
+            <p className="text-muted small">غير متوفر للعرض</p>
         </Card>
       </Col>
 
@@ -143,44 +171,16 @@ function MaritalStatus() {
         <Card className="p-3 text-center shadow-sm">
           <FaPaperclip size={28} className="mb-2 text-secondary" />
           <h6>شهادة الوفاة</h6>
-          <Form.Control type="file" />
+            <p className="text-muted small">غير متوفر للعرض</p>
         </Card>
       </Col>
     </Row>
 
-                 <Button variant="success" className="sendData ">حفظ التغييرات</Button>
-                 <Button variant="secondary" className=" mx-2">إلغاء </Button>
-               </Form>
              </Card>
            </Col>
-     
-           {/* <Col md={6}>
-             <Card className="p-4 shadow-sm h-100">
-               <h6 className="mb-3 fw-bold">تغيير كلمة المرور</h6>
-     
-               <Form>
-                 <Form.Group className="mb-3">
-                   <Form.Label>كلمة المرور الحالية</Form.Label>
-                   <Form.Control type="password" placeholder="كلمة المرور الحالية" />
-                 </Form.Group>
-     
-                 <Form.Group className="mb-3">
-                   <Form.Label>كلمة المرور الجديدة</Form.Label>
-                   <Form.Control type="password" placeholder="كلمة المرور الجديدة" />
-                 </Form.Group>
-     
-                 <Form.Group className="mb-3">
-                   <Form.Label>تأكيد كلمة المرور</Form.Label>
-                   <Form.Control type="password" placeholder="تأكيد كلمة المرور" />
-                 </Form.Group>
-     
-                 <Button variant="primary" className="sendData">تغيير كلمة المرور</Button>
-               </Form>
-             </Card>
-           </Col> */}
          </Row>   
     </div>
   )
 }
 
-export default MaritalStatus
+export default MaritalStatus;

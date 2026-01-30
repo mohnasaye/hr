@@ -8,29 +8,49 @@
 
 // export default AddChildren;
 import { useState } from "react";
-import { Card, Form, Button, Row, Col } from "react-bootstrap";
+import { Card, Form, Button, Row, Col, Alert } from "react-bootstrap";
+import { addDependent } from "../api/family";
+import { useNavigate } from "react-router-dom";
 
-const AddHeart = ({ onSubmit, onCancel }) => {
+const AddHeart = () => {
+  const navigate = useNavigate();
   const [fullName, setFullName] = useState("");
   const [nationalId, setNationalId] = useState("");
-  const [marriageDate, setMarriageDate] = useState("");
-  const [marriageStatus, setMarriageStatus] = useState("");
-  const [phone, setPhone] = useState("");
-  const [works, setWorks] = useState(false);
-  const [marriageContract, setMarriageContract] = useState(null);
+  const [birthDate, setBirthDate] = useState("");
+  const [gender, setGender] = useState("");
+  const [relationship, setRelationship] = useState("");
+//   const [reason, setReason] = useState(""); 
+  const [dependencyProof, setDependencyProof] = useState(null);
 
-  const handleSubmit = (e) => {
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const [success, setSuccess] = useState(null);
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const spouseData = {
-      fullName,
-      nationalId,
-      marriageDate,
-      marriageStatus,
-      phone,
-      works,
-      marriageContract,
-    };
-    if (onSubmit) onSubmit(spouseData);
+    setLoading(true);
+    setError(null);
+    setSuccess(null);
+
+    try {
+      const formData = new FormData();
+      formData.append("full_name", fullName);
+      formData.append("national_id", nationalId);
+      formData.append("birth_date", birthDate);
+      formData.append("gender", gender);
+      formData.append("relationship", relationship);
+      // formData.append("dependency_reason", reason);
+
+      if (dependencyProof) formData.append("dependency_proof", dependencyProof); // Check exact param name in API
+
+      await addDependent(formData);
+      setSuccess("تم إضافة بيانات المعال بنجاح");
+      setTimeout(() => navigate("/emp-dashboard"), 2000);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -40,6 +60,9 @@ const AddHeart = ({ onSubmit, onCancel }) => {
       <h5 className="mb-4 text-center" style={{ fontWeight: 600, color: "#00695c" }}>
         إضافة بيانات المعالين
       </h5>
+
+      {error && <Alert variant="danger">{error}</Alert>}
+      {success && <Alert variant="success">{success}</Alert>}
 
       <Form onSubmit={handleSubmit}>
         <Row className="mb-3">
@@ -57,14 +80,14 @@ const AddHeart = ({ onSubmit, onCancel }) => {
           <Col>
             <Form.Label>الجنس </Form.Label>
             <Form.Select
-              value={marriageStatus}
-              onChange={(e) => setMarriageStatus(e.target.value)}
+              value={gender}
+              onChange={(e) => setGender(e.target.value)}
               required
               style={{ borderRadius: "10px" }}
             >
-              <option value="">اختر الحالة</option>
-              <option value="متزوجة">ذكر</option>
-              <option value="مطلقة">أنثى</option>
+              <option value="">اختر الجنس</option>
+              <option value="ذكر">ذكر</option>
+              <option value="أنثى">أنثى</option>
             </Form.Select>
           </Col>
           <Col>
@@ -85,8 +108,8 @@ const AddHeart = ({ onSubmit, onCancel }) => {
             <Form.Label>تاريخ ميلاد المعال</Form.Label>
             <Form.Control
               type="date"
-              value={marriageDate}
-              onChange={(e) => setMarriageDate(e.target.value)}
+              value={birthDate}
+              onChange={(e) => setBirthDate(e.target.value)}
               required
               style={{ borderRadius: "10px" }}
             />
@@ -96,85 +119,28 @@ const AddHeart = ({ onSubmit, onCancel }) => {
             <Form.Control
               type="text"
               placeholder="أب/أم/أخ"
-              value={nationalId}
-              onChange={(e) => setNationalId(e.target.value)}
+              value={relationship}
+              onChange={(e) => setRelationship(e.target.value)}
               required
               style={{ borderRadius: "10px" }}
             />
           </Col>
         </Row>
 
-        {/* <Row className="mb-3 align-items-center">
-          <Col  md={3}>
-            <Form.Label>إسم الأم الكامل</Form.Label>
-            <Form.Control
-              type="text"
-              placeholder="أدخل رقم الجوال"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              style={{ borderRadius: "10px" }}
-            />
-          </Col>
-          <Col md={3}>
-            <Form.Label>رقم هوية الأم</Form.Label>
-            <Form.Control
-              type="text"
-              placeholder="أدخل رقم الجوال"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              style={{ borderRadius: "10px" }}
-            />
-          </Col>
-          <Col md={6}>
-            <Form.Label>الملاحظات</Form.Label>
-            <Form.Control
-              type="text"
-              placeholder="أدخل ملاحظاتك "
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              style={{ borderRadius: "10px" }}
-            />
-          </Col>
-          <Col md={6} className="d-flex align-items-center mt-4">
-            <Form.Check
-              type="checkbox"
-              label="يعمل"
-              checked={works}
-              onChange={(e) => setWorks(e.target.checked)}/>
-            <Form.Check className="mx-2"
-              type="checkbox"
-              label="طالب جامعي"
-              checked={works}
-              onChange={(e) => setWorks(e.target.checked)} />
-          </Col>
-        </Row> */}
-
         <Form.Group className="mb-4">
           <Form.Label>صورة حجة الإعالة </Form.Label>
           <Form.Control
             type="file"
             accept=".pdf,.jpg,.png"
-            onChange={(e) => setMarriageContract(e.target.files[0])}
+            onChange={(e) => setDependencyProof(e.target.files[0])}
           />
-          {marriageContract && (
+          {dependencyProof && (
             <small className="text-muted mt-1 d-block">
-              الملف المختار: {marriageContract.name}
+              الملف المختار: {dependencyProof.name}
             </small>
           )}
         </Form.Group>
-         {/* <Form.Group className="mb-4">
-          <Form.Label>صورة شهادة الميلاد</Form.Label>
-          <Form.Control
-            type="file"
-            accept=".pdf,.jpg,.png"
-            onChange={(e) => setMarriageContract(e.target.files[0])}
-          />
-          {marriageContract && (
-            <small className="text-muted mt-1 d-block">
-              الملف المختار: {marriageContract.name}
-            </small>
-          )}
-        </Form.Group> */}
+        
          <div className="alertYellow">
             <p> البيانات المضافة ستكون في حالة "انتظار الموافقة" حتى يتم اعتمادها من قبل الإدارة.
             </p>
@@ -184,12 +150,13 @@ const AddHeart = ({ onSubmit, onCancel }) => {
           className="sendData"
             variant="success" 
             type="submit"
+            disabled={loading}
             style={{ borderRadius: "10px", fontWeight: "500", padding: "8px 25px" }}>
-            إرسال البيانات
+             {loading ? "جاري الإرسال..." : "إرسال البيانات"}
           </Button>
           <Button 
             variant="outline-secondary" 
-            onClick={onCancel}
+            onClick={() => navigate("/emp-dashboard")}
             style={{ borderRadius: "10px", fontWeight: "500", padding: "8px 25px" }}>
             إلغاء
           </Button>

@@ -42,6 +42,14 @@ function EmpLogin() {
         if (data.data && data.data.token) {
            console.log("Saving Token:", data.data.token);
            localStorage.setItem("token", data.data.token);
+           
+           // Based on UserResource, the ID is available in data.data.id
+           if (data.data.id) {
+               console.log("Saving Employee ID:", data.data.id);
+               localStorage.setItem("employee_id", data.data.id);
+           } else {
+               console.warn("Employee ID not found in login response.");
+           }
         } else {
            console.error("Token not found in response:", data);
         }

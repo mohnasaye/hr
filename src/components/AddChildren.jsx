@@ -8,29 +8,70 @@
 
 // export default AddChildren;
 import { useState } from "react";
-import { Card, Form, Button, Row, Col } from "react-bootstrap";
+import { Card, Form, Button, Row, Col, Alert } from "react-bootstrap";
+import { addChild } from "../api/family";
+import { useNavigate } from "react-router-dom";
 
-const AddWife = ({ onSubmit, onCancel }) => {
+const AddChildren = () => {
+  const navigate = useNavigate();
   const [fullName, setFullName] = useState("");
   const [nationalId, setNationalId] = useState("");
-  const [marriageDate, setMarriageDate] = useState("");
-  const [marriageStatus, setMarriageStatus] = useState("");
-  const [phone, setPhone] = useState("");
-  const [works, setWorks] = useState(false);
-  const [marriageContract, setMarriageContract] = useState(null);
+  const [birthDate, setBirthDate] = useState("");
+  const [gender, setGender] = useState("");
+  const [maritalStatus, setMaritalStatus] = useState("");
+  const [motherName, setMotherName] = useState("");
+  const [motherId, setMotherId] = useState("");
+  const [notes, setNotes] = useState("");
+  const [isWorking, setIsWorking] = useState(false);
+  const [isStudent, setIsStudent] = useState(false);
+  const [idCardImage, setIdCardImage] = useState(null);
+  const [birthCertificateImage, setBirthCertificateImage] = useState(null);
 
-  const handleSubmit = (e) => {
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const [success, setSuccess] = useState(null);
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const spouseData = {
-      fullName,
-      nationalId,
-      marriageDate,
-      marriageStatus,
-      phone,
-      works,
-      marriageContract,
-    };
-    if (onSubmit) onSubmit(spouseData);
+    setLoading(true);
+    setError(null);
+    setSuccess(null);
+
+    try {
+      const storedEmployeeId = localStorage.getItem("employee_id");
+      if (!storedEmployeeId) {
+        throw new Error("لم يتم العثور على رقم الموظف. يرجى تسجيل الدخول مرة أخرى.");
+      }
+
+      const formData = new FormData();
+      formData.append("employee_id", storedEmployeeId);
+      formData.append("full_name", fullName);
+      formData.append("national_id", nationalId);
+      formData.append("birth_date", birthDate);
+      formData.append("gender", gender);
+      formData.append("marital_status", maritalStatus);
+      formData.append("mother_full_name", motherName);
+      formData.append("mother_id_number", motherId);
+      if (notes) formData.append("notes", notes);
+      
+      // Convert booleans to 1/0 strings strictly
+      formData.append("is_working", isWorking ? "1" : "0");
+      formData.append("is_university_student", isStudent ? "1" : "0");
+
+      if (idCardImage) formData.append("id_card_image", idCardImage);
+      if (birthCertificateImage) formData.append("birth_certificate_image", birthCertificateImage);
+
+      console.log("Submitting Child Data with Employee ID:", storedEmployeeId);
+
+      await addChild(formData);
+      setSuccess("تم إضافة بيانات الإبن/الإبنة بنجاح");
+      setTimeout(() => navigate(-1), 2000); // Go back to previous page (Marital Status)
+    } catch (err) {
+      console.error("Add Child Error:", err);
+      setError(err.message || "فشل في إضافة البيانات");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -41,6 +82,9 @@ const AddWife = ({ onSubmit, onCancel }) => {
       <h5 className="mb-4 text-center" style={{ fontWeight: 600, color: "#00695c" }}>
         إضافة بيانات الأبناء
       </h5>
+
+      {error && <Alert variant="danger">{error}</Alert>}
+      {success && <Alert variant="success">{success}</Alert>}
 
       <Form onSubmit={handleSubmit}>
         <Row className="mb-3">
@@ -58,14 +102,14 @@ const AddWife = ({ onSubmit, onCancel }) => {
           <Col>
             <Form.Label>الجنس </Form.Label>
             <Form.Select
-              value={marriageStatus}
-              onChange={(e) => setMarriageStatus(e.target.value)}
+              value={gender}
+              onChange={(e) => setGender(e.target.value)}
               required
               style={{ borderRadius: "10px" }}
             >
-              <option value="">اختر الحالة</option>
-              <option value="متزوجة">ذكر</option>
-              <option value="مطلقة">أنثى</option>
+              <option value="">اختر الجنس</option>
+              <option value="ذكر">ذكر</option>
+              <option value="أنثى">أنثى</option>
             </Form.Select>
           </Col>
           <Col>
@@ -86,8 +130,8 @@ const AddWife = ({ onSubmit, onCancel }) => {
             <Form.Label>تاريخ الميلاد</Form.Label>
             <Form.Control
               type="date"
-              value={marriageDate}
-              onChange={(e) => setMarriageDate(e.target.value)}
+              value={birthDate}
+              onChange={(e) => setBirthDate(e.target.value)}
               required
               style={{ borderRadius: "10px" }}
             />
@@ -95,16 +139,16 @@ const AddWife = ({ onSubmit, onCancel }) => {
           <Col>
             <Form.Label>الحالة الإجتماعية</Form.Label>
             <Form.Select
-              value={marriageStatus}
-              onChange={(e) => setMarriageStatus(e.target.value)}
+              value={maritalStatus}
+              onChange={(e) => setMaritalStatus(e.target.value)}
               required
               style={{ borderRadius: "10px" }}
             >
               <option value="">اختر الحالة</option>
-              <option value="متزوجة">أعزب/عزباء</option>
-              <option value="مطلقة">مطلق/مطلقة</option>
-              <option value="أرملة">أرمل/أرملة</option>
-              <option value="أرملة">متزوج/متزوجة</option>
+              <option value="أعزب">أعزب/عزباء</option>
+              <option value="متزوج">متزوج/متزوجة</option>
+              <option value="مطلق">مطلق/مطلقة</option>
+              <option value="أرمل">أرمل/أرملة</option>
             </Form.Select>
           </Col>
         </Row>
@@ -114,9 +158,10 @@ const AddWife = ({ onSubmit, onCancel }) => {
             <Form.Label>إسم الأم الكامل</Form.Label>
             <Form.Control
               type="text"
-              placeholder="أدخل رقم الجوال"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
+              placeholder="أدخل إسم الأم"
+              value={motherName}
+              onChange={(e) => setMotherName(e.target.value)}
+              required
               style={{ borderRadius: "10px" }}
             />
           </Col>
@@ -124,9 +169,10 @@ const AddWife = ({ onSubmit, onCancel }) => {
             <Form.Label>رقم هوية الأم</Form.Label>
             <Form.Control
               type="text"
-              placeholder="أدخل رقم الجوال"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
+              placeholder="أدخل رقم هوية الأم"
+              value={motherId}
+              onChange={(e) => setMotherId(e.target.value)}
+              required
               style={{ borderRadius: "10px" }}
             />
           </Col>
@@ -135,8 +181,8 @@ const AddWife = ({ onSubmit, onCancel }) => {
             <Form.Control
               type="text"
               placeholder="أدخل ملاحظاتك "
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
               style={{ borderRadius: "10px" }}
             />
           </Col>
@@ -144,13 +190,13 @@ const AddWife = ({ onSubmit, onCancel }) => {
             <Form.Check
               type="checkbox"
               label="يعمل"
-              checked={works}
-              onChange={(e) => setWorks(e.target.checked)}/>
+              checked={isWorking}
+              onChange={(e) => setIsWorking(e.target.checked)}/>
             <Form.Check className="mx-2"
               type="checkbox"
               label="طالب جامعي"
-              checked={works}
-              onChange={(e) => setWorks(e.target.checked)} />
+              checked={isStudent}
+              onChange={(e) => setIsStudent(e.target.checked)} />
           </Col>
         </Row>
 
@@ -159,11 +205,11 @@ const AddWife = ({ onSubmit, onCancel }) => {
           <Form.Control
             type="file"
             accept=".pdf,.jpg,.png"
-            onChange={(e) => setMarriageContract(e.target.files[0])}
+            onChange={(e) => setIdCardImage(e.target.files[0])}
           />
-          {marriageContract && (
+          {idCardImage && (
             <small className="text-muted mt-1 d-block">
-              الملف المختار: {marriageContract.name}
+              الملف المختار: {idCardImage.name}
             </small>
           )}
         </Form.Group>
@@ -172,11 +218,11 @@ const AddWife = ({ onSubmit, onCancel }) => {
           <Form.Control
             type="file"
             accept=".pdf,.jpg,.png"
-            onChange={(e) => setMarriageContract(e.target.files[0])}
+            onChange={(e) => setBirthCertificateImage(e.target.files[0])}
           />
-          {marriageContract && (
+          {birthCertificateImage && (
             <small className="text-muted mt-1 d-block">
-              الملف المختار: {marriageContract.name}
+              الملف المختار: {birthCertificateImage.name}
             </small>
           )}
         </Form.Group>
@@ -189,12 +235,13 @@ const AddWife = ({ onSubmit, onCancel }) => {
           className="sendData"
             variant="success" 
             type="submit"
+            disabled={loading}
             style={{ borderRadius: "10px", fontWeight: "500", padding: "8px 25px" }}>
-            إرسال البيانات
+             {loading ? "جاري الإرسال..." : "إرسال البيانات"}
           </Button>
           <Button 
             variant="outline-secondary" 
-            onClick={onCancel}
+            onClick={() => navigate("/emp-dashboard")}
             style={{ borderRadius: "10px", fontWeight: "500", padding: "8px 25px" }}>
             إلغاء
           </Button>
@@ -204,4 +251,4 @@ const AddWife = ({ onSubmit, onCancel }) => {
   );
 };
 
-export default AddWife;
+export default AddChildren;
