@@ -1,11 +1,12 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import type { ReactNode } from "react";
 import Navbar from "react-bootstrap/Navbar";
 import Nav from "react-bootstrap/Nav";
 import { FaSignOutAlt, FaBell, FaAngleDown,FaUser ,FaFileAlt ,FaHome,FaUserTie,FaCogs ,FaFolderOpen,FaClock 
   ,FaChalkboardTeacher,FaArchive,FaFileInvoiceDollar  ,FaMoneyCheckAlt, FaTools } from "react-icons/fa";
 import { FaMessage } from "react-icons/fa6";
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
+import { getEmployeeDashboard } from "../api/dashboard"; // Import API
 
 type SideBarProps = {
   children: ReactNode;
@@ -13,6 +14,34 @@ type SideBarProps = {
 
 function EmpGateSideBar({ children }: SideBarProps) {
   const [open, setOpen] = useState(true);
+  const navigate = useNavigate();
+  const [employeeName, setEmployeeName] = useState("جاري التحميل...");
+  const [jobTitle, setJobTitle] = useState("");
+  const [department, setDepartment] = useState("");
+
+  useEffect(() => {
+    const fetchUserData = async () => {
+      try {
+        const response = await getEmployeeDashboard();
+        if (response && response.data && response.data.personal_info) {
+           setEmployeeName(response.data.personal_info.full_name);
+           setJobTitle(response.data.personal_info.job_title);
+           setDepartment(response.data.personal_info.department);
+        }
+      } catch (error) {
+        console.error("Failed to fetch sidebar user data", error);
+        setEmployeeName("الموظف");
+      }
+    };
+    fetchUserData();
+  }, []);
+
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("employee_id");
+    navigate("/gate2/emp-gate");
+  };
+
   return (
     <div className="main-layout">
 
@@ -20,8 +49,10 @@ function EmpGateSideBar({ children }: SideBarProps) {
       <div className={`sidebarEmp ${open ? "open" : "closed"}`}>
         <Nav className="flex-column px-3 mt-4">
 
-          <h5 className="text-center titleOfSide">
-            وزارة الإقتصاد الوطني
+          <h5 className="text-center titleOfSide" style={{ fontSize: "16px", padding: "10px" }}>
+            {employeeName}
+            {jobTitle && <div style={{ fontSize: "12px", color: "#ccc", marginTop: "5px" }}>{jobTitle}</div>}
+             {department && <div style={{ fontSize: "11px", color: "#aaa" }}>{department}</div>}
           </h5>
           <hr />
 
@@ -253,8 +284,7 @@ function EmpGateSideBar({ children }: SideBarProps) {
           </div>
 
           <div className="d-flex align-items-center">
-           <NavLink to="/auth/login">
-            <FaSignOutAlt className="iconsEmp me-3" /></NavLink>
+            <FaSignOutAlt className="iconsEmp me-3" style={{cursor: "pointer"}} onClick={handleLogout} />
             <FaBell className="iconsEmp me-3" />
             <FaMessage className="iconsEmp me-3" />
 
